@@ -100,5 +100,21 @@ CREATE INDEX IF NOT EXISTS idx_orders_user ON public.orders(user_id) WHERE user_
 CREATE INDEX IF NOT EXISTS idx_orders_receipt_ref ON public.orders(receipt_ref_no) WHERE receipt_ref_no IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_audit_logs_message ON public.audit_logs(message_id, created_at);
 
+-- Row Level Security (aktif di semua tabel public; akses API backend melalui service_role)
+ALTER TABLE public.po_batches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.incoming_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
+
+-- Eksplisit grant untuk service_role (dibutuhkan pada proyek Supabase baru dengan default grant opt-in)
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.po_batches,
+  public.products,
+  public.incoming_messages,
+  public.orders,
+  public.audit_logs
+TO service_role;
+
 -- NOTE: Setelah menjalankan file ini di Supabase SQL Editor,
 -- buat Storage Bucket publik bernama: payment-proofs (max file size 5MB, allowed: image/jpeg, image/png, image/webp).
