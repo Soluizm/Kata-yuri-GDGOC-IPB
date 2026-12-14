@@ -14,7 +14,8 @@ CREATE OR REPLACE FUNCTION public.approve_order_and_deduct_quota(
 )
 RETURNS JSONB
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
+SET search_path = ''
 AS $$
 DECLARE
   v_msg RECORD;
@@ -119,3 +120,9 @@ BEGIN
   );
 END;
 $$;
+
+REVOKE ALL ON FUNCTION public.approve_order_and_deduct_quota(uuid, jsonb, integer, text, text, text, text)
+  FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.approve_order_and_deduct_quota(uuid, jsonb, integer, text, text, text, text)
+  TO service_role;
